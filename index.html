@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Roulette</title>
+</head>
+<body>
+    
+    <h1>Anime Recommendation Roulette</h1>
+
+    <div id="animeInfo">
+        <h2><p id="animeName">Anime Name: </p></h2>
+        <img id="posterImage" src="$" alt="Anime Poster Image">
+    </div>
+    <div>
+        <button onclick="window.location.reload();">
+            Reccommend Another!
+        </button>
+    </div>
+
+</body>
+
+<script>
+    function getRandomAnimeId(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+      
+      const minAnimeId = 1;
+      const maxAnimeId = 52299;
+      
+      function fetchRandomAnime() {
+        const randomAnimeId = getRandomAnimeId(minAnimeId, maxAnimeId);
+        const apiUrl = `https://api.jikan.moe/v4/anime/${randomAnimeId}`;
+      
+        fetch(apiUrl)
+          .then(response => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then(data => {
+            if (data.error) {
+              throw new Error(`Jikan API error! Message: ${data.error}`);
+            }
+      
+            // Access the first title from the "titles" array
+            const animeName = data.data.titles[0].title;
+      
+            // Access the "jpg" properties for the image URL
+            const posterImage = data.data.images.jpg.image_url;
+
+            document.getElementById('animeName').textContent = `Anime Name: ${animeName}`;
+            document.getElementById('posterImage').src = posterImage;
+          })
+          .catch(error => {
+            // Retry fetching a new random anime
+            console.error('Error:', error.message);
+            fetchRandomAnime();
+          });
+      }
+      
+      // Start fetching a random anime
+      fetchRandomAnime();
+  
+</script>
+</html>
